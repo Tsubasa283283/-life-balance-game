@@ -1,0 +1,76 @@
+"use client";
+import React, { useState } from "react";
+
+export default function LifeBalanceGame() {
+  const [stats, setStats] = useState({
+    intelligence: 10,
+    strength: 10,
+    charm: 10,
+    happiness: 80,
+    stress: 20,
+    money: 1000,
+    ap: 15,
+    age: 17,
+    stage: "中高生",
+  });
+
+  const actions = [
+    { name: "📘 勉強", cost: 5, effect: { intelligence: +20, stress: +15, happiness: -5 }, description: "知性を高めるがストレスも増える" },
+    { name: "💪 筋トレ", cost: 4, effect: { strength: +15, stress: +10, happiness: +5 }, description: "体力と幸福度が上がるがストレスも増える" },
+    { name: "🔥 サウナ", cost: 2, effect: { stress: -20, happiness: +10 }, description: "ストレスを大きく減らし、幸福度を上げる" },
+    { name: "🎮 ゲーム/動画", cost: 4, effect: { stress: -10, happiness: +20 }, description: "幸福度が上がるが、成長はしない" },
+    { name: "💼 アルバイト", cost: 4, effect: { money: +500, stress: +10 }, description: "お金を稼げるがストレスが上がる" },
+    { name: "🤝 交流", cost: 3, effect: { charm: +10, happiness: +15 }, description: "人間関係を広げ、幸福度も上がる" },
+  ];
+
+  const handleAction = (action) => {
+    if (stats.ap < action.cost) return alert("APが足りません！");
+    const newStats = { ...stats };
+    for (const key in action.effect) {
+      newStats[key] = Math.max(0, newStats[key] + action.effect[key]);
+    }
+    newStats.ap -= action.cost;
+    if (newStats.stress >= 100) {
+      alert("ストレス爆発！幸福度 -50！");
+      newStats.happiness = Math.max(0, newStats.happiness - 50);
+      newStats.stress = 0;
+    }
+    if (newStats.happiness <= 0) {
+      alert("鬱状態に陥りました…。ゲームオーバー。");
+      return;
+    }
+    setStats(newStats);
+  };
+
+  const nextWeek = () => {
+    setStats({
+      ...stats,
+      ap: 15,
+      age: stats.age + 0.1,
+    });
+  };
+
+  return (
+    <div style={{ maxWidth: 500, margin: "auto", padding: 20, fontFamily: "sans-serif" }}>
+      <h1 style={{ textAlign: "center", fontSize: "1.8em", fontWeight: "bold" }}>🌏 人生バランス β版</h1>
+      <hr />
+      <p>🎓 知性: {stats.intelligence}　💪 体力: {stats.strength}</p>
+      <p>💖 魅力: {stats.charm}　😊 幸福度: {stats.happiness}</p>
+      <p>🔥 ストレス: {stats.stress}　💰 お金: {stats.money} G</p>
+      <p>⚡ AP: {stats.ap}/15　📅 年齢: {stats.age.toFixed(1)}歳 ({stats.stage})</p>
+      <hr />
+      {actions.map((action) => (
+        <div key={action.name} style={{ border: "1px solid #ddd", padding: 10, borderRadius: 10, margin: "10px 0" }}>
+          <strong>{action.name}</strong>（AP: {action.cost}）<br />
+          <small>{action.description}</small><br />
+          <button onClick={() => handleAction(action)} style={{ marginTop: 5, padding: "5px 10px" }}>
+            実行
+          </button>
+        </div>
+      ))}
+      <button onClick={nextWeek} style={{ marginTop: 10, width: "100%", padding: 10 }}>
+        ⏭ 次の週へ
+      </button>
+    </div>
+  );
+}
